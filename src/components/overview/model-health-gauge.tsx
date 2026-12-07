@@ -1,5 +1,8 @@
+"use client";
+
 import { success, warning, danger } from "@/lib/palette";
 import type { HealthStatus } from "@/lib/mock/sla";
+import { useCountUp } from "@/lib/use-count-up";
 import { cn } from "@/lib/utils";
 
 const STATUS_STROKE: Record<HealthStatus, string> = {
@@ -37,7 +40,8 @@ export function ModelHealthGauge({
   stats: { label: string; value: string }[];
 }) {
   const clamped = Math.max(0, Math.min(100, score));
-  const fillLen = TRACK_LEN * (clamped / 100);
+  const animated = useCountUp(clamped, 1000);
+  const fillLen = TRACK_LEN * (animated / 100);
 
   return (
     <div className="flex w-[172px] shrink-0 snap-start flex-col items-center rounded-lg border border-border bg-surface px-3 py-4">
@@ -69,7 +73,7 @@ export function ModelHealthGauge({
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className={cn("font-heading text-lg tabular-nums", STATUS_TEXT[status])}>
-            {clamped.toFixed(1)}
+            {animated.toFixed(1)}
           </span>
           <span className="text-[8px] tracking-[0.05em] text-ink-faint uppercase">Health</span>
         </div>

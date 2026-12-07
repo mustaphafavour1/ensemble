@@ -139,6 +139,15 @@ export function HexWorldMap<T extends HexWorldMapPoint>({
   const [view, setView] = useState<ViewRect>(FULL_VIEW);
   const [isDragging, setIsDragging] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [filled, setFilled] = useState(false);
+
+  // Starts every cell at the empty land tone, then flips to the real
+  // intensity colors a tick later so the fill-in reads as an animation
+  // rather than snapping in before the first paint.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => setFilled(true)));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   // Native listener, not React's onWheel — React marks wheel handlers passive
   // by default, which would silently swallow preventDefault and let the page
@@ -261,10 +270,13 @@ export function HexWorldMap<T extends HexWorldMapPoint>({
           <polygon
             key={i}
             points={cell.poly}
-            fill={cell.fill}
+            fill={filled ? cell.fill : neutral[800]}
             stroke={STROKE_COLOR}
             strokeWidth={0.5}
-            style={cell.pointId ? { cursor: "pointer", transition: "opacity 120ms" } : undefined}
+            style={{
+              cursor: cell.pointId ? "pointer" : undefined,
+              transition: `fill 900ms ease-out ${(i % 23) * 6}ms, opacity 120ms`,
+            }}
             opacity={cell.pointId && hoveredId && cell.pointId !== hoveredId ? 0.85 : 1}
             onMouseEnter={cell.pointId && !isDragging ? () => setHoveredId(cell.pointId) : undefined}
             onMouseLeave={cell.pointId && !isDragging ? () => setHoveredId(null) : undefined}

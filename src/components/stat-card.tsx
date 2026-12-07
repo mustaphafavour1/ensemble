@@ -1,4 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
+import { AnimatedNumber } from "@/components/animated-number";
 import { cn } from "@/lib/utils";
 
 /**
@@ -25,7 +26,9 @@ export function StatCard({
         <p className="truncate text-[10px] font-medium tracking-[0.06em] text-ink-faint uppercase">
           {label}
         </p>
-        <p className="mt-2 truncate font-heading text-3xl text-ink-em tabular-nums">{value}</p>
+        <p className="mt-2 truncate font-heading text-3xl text-ink-em tabular-nums">
+          <AnimatedNumber value={value} />
+        </p>
         {(hint || trend) && (
           <div className="mt-1.5 flex items-center gap-1.5 overflow-hidden text-2xs whitespace-nowrap">
             {trend && (
